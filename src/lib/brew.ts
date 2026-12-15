@@ -13,11 +13,25 @@ export function findRecipe(id: string, custom: Recipe[]): Recipe {
 export const round1 = (n: number) => Math.round(n * 10) / 10;
 export const waterOf = (s: Pick<Setup, 'dose' | 'ratio'>) => Math.round(s.dose * s.ratio);
 
+/** Grams of ice for an iced recipe, scaled to the user's total; 0 for hot recipes. */
+export const iceOf = (r: Recipe, s: Pick<Setup, 'dose' | 'ratio'>) => (r.ice ? Math.round((waterOf(s) * r.ice) / r.water) : 0);
+/** Hot water actually poured (the scale reading at the end), excluding ice. */
+export const hotOf = (r: Recipe, s: Pick<Setup, 'dose' | 'ratio'>) => waterOf(s) - iceOf(r, s);
+
 /** Steps with pour targets scaled to the user's water. */
 export function scaledSteps(r: Recipe, s: Setup): Step[] {
   const steps = recipeSteps(r, s.kasuya);
   const k = waterOf(s) / r.water;
-  return steps.map((st) => (st.to != null ? { ...st, to: Math.round(st.to * k) } : st));
+  if (Math.abs(k - 1) < 0.001) return steps;
+  // Step texts quote the original grams ("pour to 250 g"); scale those numbers with the targets.
+  const targets = new Set(steps.filter((st) => st.to != null).map((st) => Math.round(st.to!)));
+  const fix = (txt: string) =>
+    txt.replace(/(\d+)(\s?)(g\b|غرام)/g, (m, n: string, sp: string, u: string) => (targets.has(+n) ? `${Math.round(+n * k)}${sp}${u}` : m));
+  return steps.map((st) => ({
+    ...st,
+    to: st.to != null ? Math.round(st.to * k) : undefined,
+    text: { en: fix(st.text.en), ar: fix(st.text.ar) },
+  }));
 }
 
 /** Seconds at which the brew is over (drawdown target). */

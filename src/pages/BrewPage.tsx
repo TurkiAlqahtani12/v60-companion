@@ -1,8 +1,8 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { BRANDS } from '../data/water';
 import { GRIND } from '../data/recipes';
 import { GrindScale, Icon, Seg, Stepper, toast } from '../components/ui';
-import { allRecipes, findRecipe, fmtTime, recommend, restState, round1, scaledSteps, waterOf } from '../lib/brew';
+import { allRecipes, findRecipe, fmtTime, iceOf, recommend, restState, round1, scaledSteps, waterOf } from '../lib/brew';
 import { useI18n } from '../lib/i18n';
 import { actions, useStore } from '../lib/store';
 import type { Recipe, Roast } from '../lib/types';
@@ -24,6 +24,7 @@ export default function BrewPage() {
   const recipes = allRecipes(custom);
   const r = findRecipe(setup.recipeId, custom);
   const water = waterOf(setup);
+  const ice = iceOf(r, setup);
   const steps = useMemo(() => scaledSteps(r, setup), [r, setup]);
   const reco = recommend(r, setup.roast);
   const recoApplied = reco.tempC === setup.tempC && reco.ratio === setup.ratio && reco.grind === setup.grind;
@@ -31,6 +32,19 @@ export default function BrewPage() {
   const activeBeans = beans.filter((b) => !b.archived);
   const bean = beans.find((b) => b.id === setup.beanId);
   const rest = bean ? restState(bean.roastDate, bean.roastLevel) : null;
+
+  // Keep the selected recipe visible in the horizontal strip.
+  const scroller = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const box = scroller.current;
+    const el = box?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!box || !el) return;
+    const id = requestAnimationFrame(() => {
+      const b = box.getBoundingClientRect(), e = el.getBoundingClientRect();
+      if (e.left < b.left || e.right > b.right) box.scrollBy({ left: e.left - b.left - 8 });
+    });
+    return () => cancelAnimationFrame(id);
+  }, [r.id]);
 
   const hour = new Date().getHours();
   const greet = hour < 12 ? t('morning') : hour < 17 ? t('afternoon') : t('evening');
@@ -51,12 +65,12 @@ export default function BrewPage() {
               <h2 id="h-recipe" className="label" style={{ fontFamily: 'var(--font-body)', fontSize: '.875rem' }}>{t('recipe')}</h2>
               <a href="#/recipes" className="btn ghost" style={{ minHeight: 36, padding: '0 10px' }}>{t('navRecipes')}</a>
             </div>
-            <div className="recipe-scroller" role="group" aria-label={t('recipe')}>
+            <div className="recipe-scroller" ref={scroller} role="group" aria-label={t('recipe')}>
               {recipes.map((x) => (
                 <button key={x.id} className="rcard" aria-pressed={x.id === r.id} onClick={() => selectRecipe(x)}>
                   <span className="t">{tr(x.name)}</span>
                   <span className="a">{x.builtin ? x.author : t('custom')}</span>
-                  <span className="m num">{x.dose} {t('g')} · 1:{round1(x.water / x.dose)} · {x.tempC}°</span>
+                  <span className="m num">{x.dose} {t('g')} · 1:{round1(x.water / x.dose)} · {x.tempC}°{x.ice ? ` · ${t('iced')}` : ''}</span>
                 </button>
               ))}
             </div>
@@ -78,6 +92,7 @@ export default function BrewPage() {
                 <Stepper label={t('water')} value={water} step={10} min={50} max={1500} unit={t('g')} onChange={setWater} />
               </div>
             </div>
+            {ice > 0 && <p className="inset num" style={{ margin: 0, textAlign: 'center' }}>{t('hotPlusIce', { h: water - ice, i: ice })}</p>}
             <div className="row between">
               <div>
                 <div className="label">{t('cups')}</div>
@@ -155,8 +170,9 @@ export default function BrewPage() {
             <div className="row" style={{ gap: 18 }}>
               <div className="summary-big"><b>{round1(setup.dose)}</b><span className="muted">{t('g')}</span></div>
               <Icon name="arrow" className="muted flip-rtl" />
-              <div className="summary-big"><b>{water}</b><span className="muted">{t('g')}</span></div>
+              <div className="summary-big"><b>{water - ice}</b><span className="muted">{t('g')}</span></div>
             </div>
+            {ice > 0 && <span className="pill water num" style={{ alignSelf: 'flex-start' }}>+ {t('iceAmt', { n: ice })}</span>}
             <div className="row" style={{ gap: 8 }}>
               <span className="pill num">1:{round1(setup.ratio)}</span>
               <span className="pill num">{setup.tempC}°C</span>
@@ -199,7 +215,7 @@ export default function BrewPage() {
       </div>
       <div className="startbar-space" aria-hidden="true" />
       <div className="startbar">
-        <span className="num"><b>{round1(setup.dose)} {t('g')} {dir === 'rtl' ? '←' : '→'} {water} {t('g')}</b><br /><span className="faint">1:{round1(setup.ratio)} · {setup.tempC}°C · {fmtTime(r.targetTime)}</span></span>
+        <span className="num"><b>{round1(setup.dose)} {t('g')} {dir === 'rtl' ? '←' : '→'} {water - ice} {t('g')}</b><br /><span className="faint">{ice ? `${t('iceAmt', { n: ice })} · ` : ''}1:{round1(setup.ratio)} · {setup.tempC}°C · {fmtTime(r.targetTime)}</span></span>
         <button className="btn primary" onClick={() => { unlockAudio(); go('go'); }}>
           <Icon name="play" size={18} /> {t('start')}
         </button>

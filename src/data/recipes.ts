@@ -10,6 +10,11 @@ export const GRIND: { name: L; like: L; size: number; v60: boolean }[] = [
   { name: { en: 'Coarse', ar: 'خشنة' }, like: { en: 'Like coarse sea salt', ar: 'مثل ملح البحر الخشن' }, size: 10, v60: true },
 ];
 
+/** Extra first prep step for iced recipes; {i} is the ice in grams. */
+export const PREP_ICE: L = { en: 'Now put {i} g of ice in the empty server and set the V60 back on top. (After the rinse, so the rinse water does not melt it.)', ar: 'الآن ضع {i} غرامًا من الثلج في الإبريق الفارغ وأعد المقطّرة فوقه. (بعد الشطف، كي لا يذيبه ماء الشطف.)' };
+/** Replaces the last prep step for iced recipes. */
+export const PREP_TARE_ICE: L = { en: 'Put everything on the scale, ice included, and tare it to zero: the targets are hot water only.', ar: 'ضع كل شيء على الميزان، والثلج معه، واضبطه على الصفر: الأهداف للماء الساخن فقط.' };
+
 export const PREP: L[] = [
   { en: 'Fold the paper filter along its seam and seat it in the V60.', ar: 'اثنِ الفلتر الورقي من خط الخياطة وثبّته داخل المقطّرة.' },
   { en: 'Rinse the filter with hot water to remove paper taste and preheat. Pour the rinse water away.', ar: 'اشطف الفلتر بماء ساخن لإزالة طعم الورق وتسخين المقطّرة، ثم تخلّص من ماء الشطف.' },
@@ -162,7 +167,74 @@ const hario: Recipe = {
   ],
 };
 
-export const BUILTIN_RECIPES: Recipe[] = [hoffmannUltimate, kasuya, rao, hario, hoffmannOneCup];
+
+const QAVA_HOT = 'https://qavashop.com/ar/academy/post/how-to-brew-the-perfect-v60';
+const QAVA_ICED = 'https://qavashop.com/ar/academy/post/cool-brews-at-home-top-iced-v60-recipes-for-coffee-enthusiasts';
+
+const qava: Recipe = {
+  id: 'qava-115',
+  builtin: true,
+  name: { en: 'Qava 1:15', ar: 'وصفة كافا 1:15' },
+  author: 'Qava Academy (Saudi Arabia)',
+  source: [{ label: 'Qava Academy: How to brew the perfect V60 (Arabic)', url: QAVA_HOT }],
+  goodFor: { en: 'A fuller, stronger everyday cup at 1:15 in four pours: the style many Saudi specialty cafés serve.', ar: 'كوب يومي أقوى وأغنى بوزنية 1:15 على أربع صبّات: الأسلوب الذي تقدّمه كثير من المقاهي المختصة في السعودية.' },
+  description: {
+    en: 'Qava’s hot V60: 22 g at a medium grind, a 44 g bloom for 30 s, then pours to 190, 275 and 330 g with water at 90–96 °C. One cup usually takes about three minutes.',
+    ar: 'وصفة كافا للـ V60 الحار: 22 غرامًا بطحنة متوسطة، ترطيب مسبق 44 مل لمدة 30 ثانية، ثم الصبّات حتى 190 و275 و330 مل بماء 90–96°. يستغرق الكوب الواحد عادةً نحو ثلاث دقائق.',
+  },
+  dose: 22,
+  water: 330,
+  tempC: 93,
+  tempNote: { en: 'Qava: 90–96 °C; 96–100 °C for light roasts, 87–88 °C for dark roasts.', ar: 'كافا: 90–96°؛ و96–100° للتحميص الفاتح، و87–88° للتحميص الغامق.' },
+  grind: 3,
+  targetTime: 180,
+  targetNote: { en: 'About 3:00 for one cup.', ar: 'نحو 3:00 للكوب الواحد.' },
+  notes: [
+    { en: 'Qava gives the bloom time and the pour targets but not the times of the later pours. The app spaces them about 35 s apart as a guide: pour when the level has dropped.', ar: 'تذكر كافا زمن الترطيب المسبق وأهداف الصبّات دون توقيت الصبّات اللاحقة. يوزّعها التطبيق كل 35 ثانية تقريبًا كدليل: اسكب عندما ينخفض مستوى الماء.' },
+  ],
+  steps: [
+    { at: 0, kind: 'bloom', to: 44, until: 10, text: { en: 'Bloom: pour 44 g slowly and evenly in circles. Wait 30 s.', ar: 'الترطيب المسبق: اسكب 44 غرامًا ببطء وبشكل دائري ومتساوٍ. انتظر 30 ثانية.' } },
+    { at: 30, kind: 'pour', to: 190, until: 50, text: { en: 'Second pour, slow circles, up to 190 g.', ar: 'الصبّة الثانية بدوائر بطيئة حتى 190 غرامًا.' } },
+    { at: 65, kind: 'pour', to: 275, until: 80, text: { en: 'Third pour up to 275 g, once the level has dropped.', ar: 'الصبّة الثالثة حتى 275 غرامًا بعد أن ينخفض مستوى الماء.' } },
+    { at: 100, kind: 'pour', to: 330, until: 115, text: { en: 'Fourth pour up to 330 g.', ar: 'الصبّة الرابعة حتى 330 غرامًا.' } },
+    { at: 115, kind: 'drawdown', text: { en: 'Let it draw down. If it is very slow, a gentle stir helps the water through.', ar: 'اترك الماء ينزل. إن كان بطيئًا جدًا فتحريك خفيف يساعد الماء على المرور.' } },
+  ],
+};
+
+const qavaIced: Recipe = {
+  id: 'qava-iced',
+  builtin: true,
+  name: { en: 'Iced V60 (Japanese-style)', ar: 'V60 بارد (على الطريقة اليابانية)' },
+  author: 'Qava Academy (Saudi Arabia)',
+  source: [{ label: 'Qava Academy: Iced V60 recipes (Arabic)', url: QAVA_ICED }],
+  goodFor: { en: 'Hot days. Brewing hot straight onto ice keeps the aromatics and gives a bright, sweet, ready-to-drink iced coffee in three minutes.', ar: 'الأيام الحارة. الاستخلاص الساخن مباشرة فوق الثلج يحفظ الروائح ويعطي قهوة مثلجة مشرقة وحلوة وجاهزة خلال ثلاث دقائق.' },
+  description: {
+    en: 'Put the ice in the server and brew onto it: 26 g of coffee, 286 g of hot water and 130 g of ice for a 1:16 final cup (about two-thirds hot water, one-third ice). Grind a step or two finer than for hot V60, like fine salt.',
+    ar: 'ضع الثلج في الإبريق واستخلص فوقه: 26 غرامًا من البن و286 غرامًا من الماء الساخن و130 غرامًا من الثلج لكوب نهائي بنسبة 1:16 (نحو ثلثين ماء ساخن وثلث ثلج). اطحن أنعم بدرجة أو درجتين من الـ V60 الحار، كالملح الناعم.',
+  },
+  dose: 26,
+  water: 416,
+  ice: 130,
+  tempC: 93,
+  tempNote: { en: 'Qava: 90–96 °C.', ar: 'كافا: 90–96°.' },
+  grind: 2,
+  targetTime: 165,
+  targetNote: { en: 'Total brew time 2:30–3:00.', ar: 'زمن الاستخلاص الكلي 2:30–3:00.' },
+  notes: [
+    { en: 'Bloom with twice the coffee weight for 30–45 s, then split the rest of the water into three or four pours and keep the cone half to two-thirds full. Avoid heavy stirring.', ar: 'رطّب مسبقًا بضعف وزن البن لمدة 30–45 ثانية، ثم قسّم بقية الماء على ثلاث أو أربع صبّات وأبقِ القمع ممتلئًا بين النصف والثلثين. تجنّب التحريك الزائد.' },
+    { en: 'Watery? Use a little less ice, make ice cubes from coffee, or finish pouring by 2:15 so hot water spends less time on the ice.', ar: 'مائية؟ قلّل الثلج قليلًا، أو اصنع مكعبات ثلج من القهوة، أو أنهِ الصب قبل 2:15 ليقلّ تلامس الماء الساخن مع الثلج.' },
+    { en: 'Qava gives a 30–45 s bloom and a 2:15 pour finish; the app splits the rest into three equal pours 35 s apart as a guide.', ar: 'تذكر كافا ترطيبًا مسبقًا 30–45 ثانية وإنهاء الصب قبل 2:15؛ ويقسّم التطبيق الباقي على ثلاث صبّات متساوية كل 35 ثانية كدليل.' },
+  ],
+  steps: [
+    { at: 0, kind: 'bloom', to: 52, until: 10, text: { en: 'Bloom with 52 g (twice the coffee). Swirl gently so every ground is wet. Wait 30–45 s.', ar: 'الترطيب المسبق بـ 52 غرامًا (ضعف وزن البن). دوّر بلطف حتى يتشبع كل البن. انتظر 30–45 ثانية.' } },
+    { at: 45, kind: 'pour', to: 130, until: 60, text: { en: 'Pour gently and steadily to 130 g. Keep the cone half to two-thirds full.', ar: 'اسكب برفق وثبات حتى 130 غرامًا. أبقِ القمع ممتلئًا بين النصف والثلثين.' } },
+    { at: 80, kind: 'pour', to: 208, until: 95, text: { en: 'Pour to 208 g.', ar: 'اسكب حتى 208 غرامًا.' } },
+    { at: 115, kind: 'pour', to: 286, until: 130, text: { en: 'Last pour to 286 g. Finish pouring by 2:15.', ar: 'الصبّة الأخيرة حتى 286 غرامًا. أنهِ الصب قبل 2:15.' } },
+    { at: 130, kind: 'drawdown', text: { en: 'Let it drip onto the ice. Then swirl the server to melt the last ice and pour into a chilled glass.', ar: 'اتركها تقطر فوق الثلج. ثم دوّر الإبريق لإذابة ما تبقى من الثلج واسكبها في كوب زجاجي مبرّد.' } },
+  ],
+};
+
+export const BUILTIN_RECIPES: Recipe[] = [hoffmannUltimate, kasuya, rao, hario, hoffmannOneCup, qava, qavaIced];
 
 /** Generate 4:6 pours for the original 20 g / 300 g recipe. */
 export function kasuyaSteps(o: KasuyaOpts, water = 300): Step[] {

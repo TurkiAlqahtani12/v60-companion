@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { go } from '../App';
 import { Chip, Icon, Rating, toast } from '../components/ui';
-import { GRIND, PREP } from '../data/recipes';
+import { GRIND, PREP, PREP_ICE, PREP_TARE_ICE } from '../data/recipes';
 import { PROBLEMS, suggestProblems } from '../data/tuning';
-import { findRecipe, fmtTime, round1, scaledSteps, waterOf } from '../lib/brew';
+import { findRecipe, fmtTime, iceOf, round1, scaledSteps, waterOf } from '../lib/brew';
 import { buzz, chime, keepAwake, tick, unlockAudio } from '../lib/cues';
 import { useI18n } from '../lib/i18n';
 import { actions, getState, uid, useStore } from '../lib/store';
@@ -38,9 +38,14 @@ export default function BrewMode() {
   const r = findRecipe(setup.recipeId, custom);
   const steps = useMemo(() => scaledSteps(r, setup), [r, setup]);
   const water = waterOf(setup);
+  const ice = iceOf(r, setup);
+  const hot = water - ice; // what the scale reads at the end (it is tared with the ice on it)
+  // Iced: ice goes in after the filter rinse (or the rinse water melts it), and the tare includes the ice.
+  const iceStep = { en: PREP_ICE.en.replace('{i}', String(ice)), ar: PREP_ICE.ar.replace('{i}', String(ice)) };
+  const prepItems = ice ? [PREP[0], PREP[1], iceStep, PREP[2], PREP_TARE_ICE] : PREP;
 
   const [phase, setPhase] = useState<Phase>('prep');
-  const [checked, setChecked] = useState<boolean[]>(PREP.map(() => false));
+  const [checked, setChecked] = useState<boolean[]>(() => [...PREP, PREP_ICE].map(() => false));
   const [elapsed, setElapsed] = useState(0);
   const [running, setRunning] = useState(false);
   const [awake, setAwake] = useState(false);
@@ -187,14 +192,14 @@ export default function BrewMode() {
   const lastPourIdx = steps.reduce((k, s, i) => (s.to != null ? i : k), -1);
   const pourEnd = lastPourIdx < 0 ? 0 : steps[lastPourIdx].until ?? steps[lastPourIdx + 1]?.at ?? steps[lastPourIdx].at;
   const drained = elapsed > pourEnd ? Math.min(1, (elapsed - pourEnd) / Math.max(1, end - pourEnd)) : 0;
-  const fill = Math.min(1, scaleNow / water) * (1 - 0.9 * drained);
+  const fill = Math.min(1, scaleNow / hot) * (1 - 0.9 * drained);
   const over = elapsed >= end && !next;
 
   return (
     <div className="brew" role="region" aria-label={tr(r.name)}>
       <div className="brew-top">
         <button className="iconbtn" onClick={exit} aria-label={t('exit')}><Icon name="close" /></button>
-        <span className="title">{tr(r.name)} · <span className="num">{round1(setup.dose)} {t('g')} {dir === 'rtl' ? '←' : '→'} {water} {t('g')}</span></span>
+        <span className="title">{tr(r.name)} · <span className="num">{round1(setup.dose)} {t('g')} {dir === 'rtl' ? '←' : '→'} {hot} {t('g')}{ice ? ` + ${t('iceAmt', { n: ice })}` : ''}</span></span>
         <button className="iconbtn" onClick={() => actions.settings({ muted: !settings.muted })} aria-label={settings.muted ? t('unmute') : t('mute')} aria-pressed={!settings.muted}>
           <Icon name={settings.muted ? 'mute' : 'sound'} />
         </button>
@@ -209,7 +214,7 @@ export default function BrewMode() {
               <span className="pill">{t('weighOut', { d: round1(setup.dose), g: tr(GRIND[setup.grind].name) })}</span>
             </div>
             <ol>
-              {PREP.map((p, i) => (
+              {prepItems.map((p, i) => (
                 <li key={i}>
                   <label>
                     <input type="checkbox" checked={checked[i]} onChange={() => setChecked((c) => c.map((x, j) => (j === i ? !x : x)))} />
@@ -229,7 +234,7 @@ export default function BrewMode() {
       {phase === 'run' && (
         <>
           <div className="brew-body">
-            <Cone fill={fill} marks={steps.filter((s) => s.to != null).map((s) => s.to! / water)} label={`${scaleNow} ${t('g')}`} />
+            <Cone fill={fill} marks={steps.filter((s) => s.to != null).map((s) => s.to! / hot)} label={`${scaleNow} ${t('g')}`} />
             <div className="brew-info">
               <div className="clock" aria-label={fmtTime(elapsed)}>{fmtTime(elapsed)}</div>
               <span className="kindtag">{t(`kind_${cur.kind}`)} · {t('stepOf', { i: idx + 1, n: steps.length })}</span>
@@ -351,6 +356,7 @@ function Done({ seconds, onAgain }: { seconds: number; onAgain: () => void }) {
       tags,
       notes,
       kasuya: r.variant === 'kasuya' ? setup.kasuya : undefined,
+      ice: iceOf(r, setup) || undefined,
     });
     setSaved(true);
     toast(t('saved'));

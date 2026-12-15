@@ -38,6 +38,8 @@ export interface Recipe {
   notes?: L[];
   /** special recipes with generated steps */
   variant?: 'kasuya';
+  /** Iced (Japanese-style) recipes: grams of ice in the server. `water` is then the total (hot water + ice). */
+  ice?: number;
 }
 
 export interface KasuyaOpts {
@@ -93,6 +95,8 @@ export interface Brew {
   tags: string[];
   notes: string;
   kasuya?: KasuyaOpts;
+  /** grams of ice, for iced brews (included in `water`) */
+  ice?: number;
 }
 
 export interface Settings {

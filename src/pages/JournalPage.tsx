@@ -49,7 +49,7 @@ export default function JournalPage({ arg }: { arg: string }) {
     const b: Brew = {
       id: uid(), date: new Date().toISOString(), recipeId: r.id, recipeName: r.name[lang] || r.name.en, beanId: s.beanId,
       dose: s.dose, water: waterOf(s), ratio: s.ratio, grind: s.grind, grindNote: s.grindNote, tempC: s.tempC, roast: s.roast,
-      waterName: s.waterName, tags: [], notes: '', kasuya: r.variant === 'kasuya' ? s.kasuya : undefined,
+      waterName: s.waterName, tags: [], notes: '', kasuya: r.variant === 'kasuya' ? s.kasuya : undefined, ice: r.ice ? Math.round((waterOf(s) * r.ice) / r.water) : undefined,
     };
     actions.saveBrew(b);
     go('journal/' + b.id);
@@ -137,7 +137,7 @@ function Detail({ b, bare }: { b: Brew; bare?: boolean }) {
   const rows: [string, React.ReactNode][] = [
     [t('recipe'), b.recipeName],
     [t('bean'), bean ? `${bean.name}${bean.roaster ? ' · ' + bean.roaster : ''}` : '—'],
-    [t('dose'), <span className="num">{b.dose} {t('g')} → {b.water} {t('g')} (1:{round1(b.ratio)})</span>],
+    [t('dose'), <span className="num">{b.dose} {t('g')} → {b.water - (b.ice ?? 0)} {t('g')}{b.ice ? ` + ${t('iceAmt', { n: b.ice })}` : ''} (1:{round1(b.ratio)})</span>],
     [t('grind'), `${GRIND[b.grind]?.[`name`][lang] ?? ''}${b.grindNote ? ' · ' + b.grindNote : ''}`],
     [t('temp'), <span className="num">{b.tempC}°C</span>],
     [t('roastLevel'), t(b.roast)],

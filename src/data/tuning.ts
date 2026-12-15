@@ -59,6 +59,7 @@ export const PROBLEMS: Problem[] = [
       { lever: 'ratio', change: { en: 'Use more coffee: a shorter ratio (1:17 → 1:15).', ar: 'استخدم بنًا أكثر: نسبة أقصر (1:17 ← 1:15).' }, why: { en: 'The most direct lever for strength.', ar: 'أقوى أداة مباشرة للتحكم في القوة.' } },
       { lever: 'grind', change: { en: 'Grind a little finer.', ar: 'نعّم الطحنة قليلًا.' }, why: { en: 'More extraction also means more dissolved coffee.', ar: 'استخلاص أكثر يعني قهوة ذائبة أكثر أيضًا.' } },
       { lever: 'pour', change: { en: 'In 4:6, split the last 60% into more pours.', ar: 'في طريقة 4:6 قسّم آخر 60٪ على صبّات أكثر.' }, why: { en: 'Kasuya: more pours give a stronger cup.', ar: 'كاسويا: صبّات أكثر تعطي كوبًا أقوى.' } },
+      { lever: 'ratio', change: { en: 'Iced V60: use a little less ice, or ice cubes made from coffee, and finish pouring by 2:15.', ar: 'الـ V60 البارد: قلّل الثلج قليلًا أو استخدم مكعبات ثلج من القهوة، وأنهِ الصب قبل 2:15.' }, why: { en: 'Qava: the ice is part of the water, and the less time hot water spends on it, the less it melts.', ar: 'كافا: الثلج جزء من الماء، وكلما قلّ تلامس الماء الساخن معه قلّ ذوبانه.' } },
     ],
   },
   {
@@ -123,6 +124,20 @@ export const PROBLEMS: Problem[] = [
       { lever: 'grind', change: { en: 'Grind coarser.', ar: 'خشّن الطحنة.' }, why: { en: 'Bigger gaps let water through.', ar: 'الفراغات الأكبر تسمح للماء بالمرور.' } },
       { lever: 'agitation', change: { en: 'Swirl gently instead of stirring hard.', ar: 'دوّر بلطف بدلًا من التقليب القوي.' }, why: { en: 'Hard stirring sends fines to the bottom where they clog the paper.', ar: 'التقليب القوي يُنزل الناعم إلى القاع فيسدّ الفلتر.' } },
       { lever: 'temp', change: { en: 'Hotter water flows a little faster.', ar: 'الماء الأسخن ينزل أسرع قليلًا.' }, why: { en: 'Hoffmann: "the higher the temperature, the faster the drawdown".', ar: 'هوفمان: «كلما ارتفعت الحرارة كان النزول أسرع».' } },
+      { lever: 'grind', change: { en: 'Brewing more than one cup? Grind coarser for the bigger dose.', ar: 'تحضّر أكثر من كوب؟ خشّن الطحنة مع الكمية الأكبر.' }, why: { en: 'Qava: a deeper bed of coffee takes longer to drain.', ar: 'كافا: طبقة البن الأعمق تحتاج وقتًا أطول لينزل الماء.' } },
+      { lever: 'grind', change: { en: 'A muddy layer on top? Check the grinder: clean it, or sieve out chaff and fines.', ar: 'طبقة طينية في القمع؟ افحص المطحنة: نظّفها، أو انخل القشور والناعم.' }, why: { en: 'Qava: an uneven grind or chaff clogs the paper and stalls the brew.', ar: 'كافا: الطحنة غير المتجانسة أو القشور تسدّ الفلتر وتبطئ الاستخلاص.' } },
+    ],
+  },
+  {
+    id: 'cold',
+    label: { en: 'Not hot enough', ar: 'القهوة ليست ساخنة' },
+    diagnosis: {
+      en: 'Cold equipment steals the heat. Water poured at 94 °C into a cold dripper, server and cup can end up around 65–70 °C.',
+      ar: 'الأدوات الباردة تسرق الحرارة. الماء المصبوب عند 94° في مقطّرة وإبريق وكوب باردة قد ينتهي عند 65–70° تقريبًا.',
+    },
+    fixes: [
+      { lever: 'temp', change: { en: 'Preheat the dripper, server and cup with hot water before you brew.', ar: 'سخّن المقطّرة والإبريق والكوب بماء ساخن قبل التحضير.' }, why: { en: 'Qava: warm equipment keeps the brew near the temperature you poured.', ar: 'كافا: الأدوات الدافئة تُبقي القهوة قريبة من حرارة الصب.' } },
+      { lever: 'temp', change: { en: 'Use the filter-rinse water to warm the server, then pour it away.', ar: 'استخدم ماء شطف الفلتر لتسخين الإبريق، ثم تخلّص منه.' }, why: { en: 'You already make this water; it costs nothing extra.', ar: 'هذا الماء تسخّنه أصلًا، فلا كلفة إضافية.' } },
     ],
   },
 ];

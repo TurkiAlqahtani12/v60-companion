@@ -67,7 +67,8 @@ function RecipeCard({ r, onCopy, onEdit, onDelete, open }: { r: Recipe; onCopy: 
         <h2 style={{ marginTop: 2 }}>{tr(r.name) || '—'}</h2>
       </div>
       <div className="row" style={{ gap: 6 }}>
-        <span className="pill num">{r.dose} {t('g')} : {r.water} {t('g')}</span>
+        <span className="pill num">{r.dose} {t('g')} : {r.water - (r.ice ?? 0)} {t('g')}</span>
+        {r.ice ? <span className="pill water num">+ {t('iceAmt', { n: r.ice })}</span> : null}
         <span className="pill num">1:{round1(r.water / r.dose)}</span>
         <span className="pill num">{r.tempC}°C</span>
         <span className="pill">{tr(GRIND[r.grind].name)}</span>
@@ -114,7 +115,7 @@ function Editor({ initial, onClose }: { initial: Recipe; onClose: () => void }) 
     const nm = { en: r.name.en || name, ar: r.name.ar || name };
     const steps = [...r.steps].sort((a, b) => a.at - b.at).map((s) => ({ ...s, text: { en: s.text.en || s.text.ar, ar: s.text.ar || s.text.en } }));
     const maxTo = Math.max(0, ...steps.map((s) => s.to ?? 0));
-    actions.saveRecipe({ ...r, name: nm, steps, water: maxTo || r.water, goodFor: { en: r.goodFor.en || r.goodFor.ar, ar: r.goodFor.ar || r.goodFor.en } });
+    actions.saveRecipe({ ...r, name: nm, steps, water: maxTo ? maxTo + (r.ice ?? 0) : r.water, goodFor: { en: r.goodFor.en || r.goodFor.ar, ar: r.goodFor.ar || r.goodFor.en } });
     onClose();
   };
 
