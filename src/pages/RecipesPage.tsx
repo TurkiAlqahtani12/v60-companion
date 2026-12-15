@@ -38,6 +38,13 @@ export default function RecipesPage({ arg }: { arg: string }) {
         <h1>{t('recipesTitle')}</h1>
         <p className="muted">{t('recipesIntro')}</p>
       </div>
+      <a href="#/library/roasters" className="card roaster-link">
+        <span>
+          <b>{t('roasterRecipes')}</b>
+          <span className="faint">{t('roasterRecipesSub')}</span>
+        </span>
+        <span className="arrow" aria-hidden="true">→</span>
+      </a>
       <div className="grid3">
         {BUILTIN_RECIPES.map((r) => <RecipeCard key={r.id} r={r} open={arg === r.id} onCopy={() => setEditing(copyOf(r))} />)}
       </div>

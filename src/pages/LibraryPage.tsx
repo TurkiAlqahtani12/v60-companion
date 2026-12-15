@@ -10,13 +10,13 @@ import { actions, uid, useStore } from '../lib/store';
 import type { Bean, Roast } from '../lib/types';
 
 type Tab = 'origins' | 'process' | 'roast' | 'roasters' | 'beans';
-const TABS: Tab[] = ['origins', 'process', 'roast', 'roasters', 'beans'];
+const TABS: Tab[] = ['roasters', 'beans', 'origins', 'process', 'roast'];
 // The roaster catalogue is large: load it only when its tab opens.
 const RoastersTab = lazy(() => import('./RoastersTab'));
 
 export default function LibraryPage({ arg }: { arg: string }) {
   const { t } = useI18n();
-  const tab: Tab = (TABS as string[]).includes(arg) ? (arg as Tab) : 'origins';
+  const tab: Tab = (TABS as string[]).includes(arg) ? (arg as Tab) : 'roasters';
   const labels: Record<Tab, string> = { origins: t('origins'), process: t('process'), roast: t('roast'), roasters: t('roasters'), beans: t('myBeans') };
   return (
     <>

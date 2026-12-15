@@ -99,6 +99,8 @@ const S = {
   hotPlusIce: { en: 'Hot water {h} g + ice {i} g', ar: 'ماء ساخن {h} غ + ثلج {i} غ' },
   iced: { en: 'Iced', ar: 'بارد' },
   roasters: { en: 'Roasters', ar: 'المحامص' },
+  roasterRecipes: { en: 'Saudi roasters’ recipes', ar: 'وصفات المحامص السعودية' },
+  roasterRecipesSub: { en: 'Find your bean and brew it the way its roaster suggests', ar: 'ابحث عن محصولك وحضّره كما تقترح محمصته' },
   roastersIntro: { en: 'V60 recipes that Saudi roasters print for each of their beans, collected from Modern Supply and Roasting House on {d}. Tap a bean to brew it the roaster\u2019s way or add it to your beans.', ar: 'وصفات V60 التي تكتبها المحامص السعودية لكل محصول، جُمعت من الإمداد العصري وبيت التحميص في {d}. اختر محصولًا لتحضّره بطريقة المحمصة أو أضفه إلى محاصيلك.' },
   searchBeans: { en: 'Search roaster, bean or origin', ar: 'ابحث باسم المحمصة أو المحصول أو المنشأ' },
   allRoasters: { en: 'All roasters', ar: 'كل المحامص' },

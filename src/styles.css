@@ -313,3 +313,9 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 32px; cu
 .seg.full.scroll button { flex: 1 0 auto; padding: 0 14px; overflow: visible; }
 /* search + filter row: side by side when there is room, stacked on phones */
 .filters { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+
+/* Recipes page: way in to the roaster catalogue */
+.roaster-link { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; color: var(--ink); text-decoration: none; border-color: var(--accent); }
+.roaster-link > span:first-child { display: grid; gap: 2px; }
+.roaster-link .arrow { color: var(--accent); font-size: 1.25rem; }
+[dir='rtl'] .roaster-link .arrow { transform: scaleX(-1); }
