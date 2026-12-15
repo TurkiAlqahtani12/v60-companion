@@ -58,3 +58,22 @@ Checked against how Saudi specialty retailers and roasters write in Arabic:
 ## 6. Prices
 
 - Typical specialty bean prices in Saudi Arabia (≈45–140 SAR per 250 g) from Modern Supply listings (Dec 2026). Used only as a hint in the bean form placeholder.
+
+## 7. Roaster recipes
+
+Collected on 2026-12-15 from every coffee product page in the roasters section of Modern Supply (https://modernsupply.com.sa/) and from the coffee pages of Roasting House (https://roastinghouse.sa/): 878 pages. A bean is included only when its page prints a V60 / filter recipe with both a coffee dose and a water amount. That gives **123 recipes (22 iced) for 97 beans from 20 roasters**. Every recipe was compared with its page text, and each card in the app shows that text and links to the page. Prices and stock are as of that day.
+
+Roasters with recipes: 12 كوب، C&B، some، الرياض، الوعل البري، اليوم الثامن، اوت اوف لاين، اولالا، بريهانت، بلاك نايت، بيت التحميص، زراف، سلالات القهوة، سلوب، شفل، فينكا، كروبس، نهج، وت 30، وودز.
+
+The other roasters' pages had only a description, or a recipe without a full dose and water. "some", for example, prints iced recipes with coffee and ice but no water, so those are left out.
+
+How the app reads them:
+
+- **Dose, water, ice, temperature, total time and pour amounts** are the roaster's. Temperature ranges use the middle value. Pours given as separate amounts are shown as running totals on the scale.
+- **Pour times.** When every pour has a time, starting with the first (Out of Line, Olala, Woods), the time is read as the end of that pour's phase, so the next pour starts then. When times start at the second pour (C&B), they are start times. Missing times are spaced by the app to fit the total, and the recipe says so.
+- **No pour amounts given:** the app uses a bloom of twice the dose and two equal pours, and says so.
+- **No temperature or total time given:** the app uses 92 °C and about 3 minutes, and says so.
+- **Where a page contradicts itself:** Riyadh's جزيرة النورس says 300 mL of water but a 320 mL total; its listed pours add up to 300, which is used. Riyadh's جزيرة شيبارة says 305 mL of water but a 300 mL total; 305 is used.
+- **Two strengths given** (two Woods coffees): the stronger dose is used.
+
+To refresh, see `scripts/roasters/README.md`. Some layouts are read by rules written for that exact wording, so check new results against the page text.

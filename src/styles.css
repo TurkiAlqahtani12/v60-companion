@@ -306,3 +306,10 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 32px; cu
 .seg.full { flex-wrap: nowrap; } .seg.full button { padding: 0 8px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .step-edit { display: grid; gap: 8px; align-items: end; grid-template-columns: 96px minmax(0, 1fr) 44px; grid-template-areas: 'at kind del' 'to txt txt'; }
 .fix .lever { white-space: nowrap; }
+
+/* Library tabs: five tabs scroll sideways on phones instead of truncating */
+.seg.full.scroll { overflow-x: auto; scrollbar-width: none; justify-content: space-between; }
+.seg.full.scroll::-webkit-scrollbar { display: none; }
+.seg.full.scroll button { flex: 1 0 auto; padding: 0 14px; overflow: visible; }
+/* search + filter row: side by side when there is room, stacked on phones */
+.filters { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }

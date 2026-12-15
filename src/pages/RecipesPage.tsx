@@ -63,7 +63,7 @@ function RecipeCard({ r, onCopy, onEdit, onDelete, open }: { r: Recipe; onCopy: 
   return (
     <article className="card stack" style={{ gap: 10 }} id={r.id}>
       <div>
-        <span className="eyebrow">{r.builtin ? r.author : t('custom')}</span>
+        <span className="eyebrow">{r.builtin || r.roaster ? r.author : t('custom')}</span>
         <h2 style={{ marginTop: 2 }}>{tr(r.name) || '—'}</h2>
       </div>
       <div className="row" style={{ gap: 6 }}>

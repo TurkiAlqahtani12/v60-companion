@@ -1,35 +1,38 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { go } from '../App';
 import { Icon, Seg, Sheet, toast } from '../components/ui';
 import { ORIGINS, PROCESSES, ROASTS, type Origin, type StartParams } from '../data/origins';
 import { GRIND } from '../data/recipes';
-import { restState } from '../lib/brew';
+import { allRecipes, restState } from '../lib/brew';
 import { fmtDate, fmtSar, todayISO } from '../lib/format';
 import { useI18n } from '../lib/i18n';
 import { actions, uid, useStore } from '../lib/store';
 import type { Bean, Roast } from '../lib/types';
 
-type Tab = 'origins' | 'process' | 'roast' | 'beans';
-const TABS: Tab[] = ['origins', 'process', 'roast', 'beans'];
+type Tab = 'origins' | 'process' | 'roast' | 'roasters' | 'beans';
+const TABS: Tab[] = ['origins', 'process', 'roast', 'roasters', 'beans'];
+// The roaster catalogue is large: load it only when its tab opens.
+const RoastersTab = lazy(() => import('./RoastersTab'));
 
 export default function LibraryPage({ arg }: { arg: string }) {
   const { t } = useI18n();
   const tab: Tab = (TABS as string[]).includes(arg) ? (arg as Tab) : 'origins';
-  const labels: Record<Tab, string> = { origins: t('origins'), process: t('process'), roast: t('roast'), beans: t('myBeans') };
+  const labels: Record<Tab, string> = { origins: t('origins'), process: t('process'), roast: t('roast'), roasters: t('roasters'), beans: t('myBeans') };
   return (
     <>
       <div className="page-head">
         <h1>{t('libraryTitle')}</h1>
       </div>
-      <div className="seg full" role="tablist" aria-label={t('libraryTitle')} style={{ marginBottom: 18 }}>
+      <div className="seg full scroll" role="tablist" aria-label={t('libraryTitle')} style={{ marginBottom: 18 }}>
         {TABS.map((k) => (
-          <button key={k} role="tab" aria-selected={tab === k} onClick={() => go('library/' + k)}>{labels[k]}</button>
+          <button key={k} role="tab" aria-selected={tab === k} ref={tab === k ? (el) => el?.scrollIntoView({ block: 'nearest', inline: 'nearest' }) : undefined} onClick={() => go('library/' + k)}>{labels[k]}</button>
         ))}
       </div>
       <div role="tabpanel" aria-label={labels[tab]}>
         {tab === 'origins' && <Origins />}
         {tab === 'process' && <Processes />}
         {tab === 'roast' && <Roasts />}
+        {tab === 'roasters' && <Suspense fallback={<p className="faint">{t('loading')}</p>}><RoastersTab /></Suspense>}
         {tab === 'beans' && <Beans />}
       </div>
     </>
@@ -163,9 +166,10 @@ function Roasts() {
 
 // ---------------------------------------------------------------- beans
 function Beans() {
-  const { t, lang } = useI18n();
+  const { t, tr, lang } = useI18n();
   const beans = useStore((s) => s.beans);
   const brews = useStore((s) => s.brews);
+  const custom = useStore((s) => s.recipes);
   const dose = useStore((s) => s.setup.dose);
   const [edit, setEdit] = useState<Bean | null>(null);
   const [showArchived, setShowArchived] = useState(false);
@@ -188,6 +192,7 @@ function Beans() {
           const r = restState(b.roastDate, b.roastLevel);
           const n = brews.filter((x) => x.beanId === b.id).length;
           const cpc = b.priceSar && b.weightG ? (b.priceSar / b.weightG) * dose : null;
+          const rec = b.recipeId ? allRecipes(custom).find((x) => x.id === b.recipeId) : undefined;
           return (
             <article key={b.id} className="card stack" style={{ marginTop: 0, gap: 8 }}>
               <div>
@@ -208,9 +213,18 @@ function Beans() {
                 {cpc != null && <span>{t('costPerCup', { c: fmtSar(cpc, lang) })}</span>}
                 <span>{t('brews', { n })}</span>
               </div>
+              {rec && (
+                <div className="faint" style={{ fontSize: '.875rem' }}>
+                  {rec.roaster ? t('roasterRecipe') : t('suggestedRecipe')}: <b><bdi>{tr(rec.name)}</bdi></b> · {rec.dose} {t('g')} · 1:{Math.round((rec.water / rec.dose) * 10) / 10}{rec.ice ? ` · ${t('iced')}` : ''} · {rec.tempC}°
+                </div>
+              )}
               {b.notes && <p style={{ margin: 0 }}>{b.notes}</p>}
               <div className="row" style={{ marginTop: 'auto' }}>
-                <button className="btn" onClick={() => { actions.setup({ beanId: b.id, roast: b.roastLevel }); go('brew'); }}>{t('brewNow')}</button>
+                <button className="btn" onClick={() => {
+                  actions.setup({ beanId: b.id, roast: b.roastLevel });
+                  if (rec) actions.setup({ recipeId: rec.id, dose: rec.dose, ratio: Math.round((rec.water / rec.dose) * 10) / 10, tempC: rec.tempC, grind: rec.grind });
+                  go('brew');
+                }}>{t('brewNow')}</button>
                 <button className="iconbtn" aria-label={t('editBean')} onClick={() => setEdit(b)}><Icon name="edit" size={20} /></button>
                 <button className="btn ghost" onClick={() => actions.saveBean({ ...b, archived: !b.archived })}>{b.archived ? t('restore') : t('markFinished')}</button>
               </div>
@@ -223,9 +237,10 @@ function Beans() {
   );
 }
 
-function BeanEditor({ bean, onClose, isNew }: { bean: Bean; onClose: () => void; isNew: boolean }) {
+export function BeanEditor({ bean, onClose, isNew }: { bean: Bean; onClose: () => void; isNew: boolean }) {
   const { t, tr } = useI18n();
   const beans = useStore((s) => s.beans);
+  const custom = useStore((s) => s.recipes);
   const [b, setB] = useState<Bean>(bean);
   const set = (p: Partial<Bean>) => setB((x) => ({ ...x, ...p }));
   // Roaster suggestions come only from what the user has typed before.
@@ -275,6 +290,14 @@ function BeanEditor({ bean, onClose, isNew }: { bean: Bean; onClose: () => void;
             <label htmlFor="bw">{t('bagWeight')}</label>
             <input id="bw" className="input num" inputMode="numeric" type="number" min="0" value={b.weightG ?? ''} onChange={(e) => set({ weightG: num(e.target.value) })} />
           </div>
+        </div>
+        <div className="field">
+          <label htmlFor="brec">{t('suggestedRecipe')}</label>
+          <select id="brec" className="input" value={b.recipeId ?? ''} onChange={(e) => set({ recipeId: e.target.value || undefined })}>
+            <option value="">{t('noRecipe')}</option>
+            {allRecipes(custom).map((r) => <option key={r.id} value={r.id}>{tr(r.name)}{r.builtin || r.roaster ? ` · ${r.author}` : ''}</option>)}
+          </select>
+          {!b.recipeId && <span className="faint" style={{ fontSize: '.875rem' }}>{t('pickFromRoasters')}</span>}
         </div>
         <div className="field">
           <label htmlFor="bnotes">{t('notes')}</label>

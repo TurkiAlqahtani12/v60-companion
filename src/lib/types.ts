@@ -40,6 +40,8 @@ export interface Recipe {
   variant?: 'kasuya';
   /** Iced (Japanese-style) recipes: grams of ice in the server. `water` is then the total (hot water + ice). */
   ice?: number;
+  /** Copied from a roaster's product page (Library → Roasters). */
+  roaster?: boolean;
 }
 
 export interface KasuyaOpts {
@@ -72,6 +74,8 @@ export interface Bean {
   priceSar?: number;
   weightG?: number;
   notes: string;
+  /** The recipe to brew this bean with, e.g. the roaster's own. */
+  recipeId?: string;
   createdAt: string;
   archived?: boolean;
 }

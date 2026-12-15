@@ -69,7 +69,7 @@ export default function BrewPage() {
               {recipes.map((x) => (
                 <button key={x.id} className="rcard" aria-pressed={x.id === r.id} onClick={() => selectRecipe(x)}>
                   <span className="t">{tr(x.name)}</span>
-                  <span className="a">{x.builtin ? x.author : t('custom')}</span>
+                  <span className="a">{x.builtin || x.roaster ? x.author : t('custom')}</span>
                   <span className="m num">{x.dose} {t('g')} · 1:{round1(x.water / x.dose)} · {x.tempC}°{x.ice ? ` · ${t('iced')}` : ''}</span>
                 </button>
               ))}
@@ -164,7 +164,7 @@ export default function BrewPage() {
         <aside className="stack sticky">
           <section className="card stack" aria-label={t('recipe')}>
             <div>
-              <span className="eyebrow">{r.builtin ? t('by', { a: r.author }) : t('custom')}</span>
+              <span className="eyebrow">{r.builtin || r.roaster ? t('by', { a: r.author }) : t('custom')}</span>
               <h2 style={{ marginTop: 4 }}>{tr(r.name)}</h2>
             </div>
             <div className="row" style={{ gap: 18 }}>
