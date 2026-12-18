@@ -25,3 +25,7 @@ dist-ssr
 
 # copied from SOURCES.md at build time
 public/SOURCES.md
+
+# test output
+test-results
+playwright-report

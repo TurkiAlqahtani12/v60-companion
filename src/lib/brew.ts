@@ -23,13 +23,17 @@ export function scaledSteps(r: Recipe, s: Setup): Step[] {
   const steps = recipeSteps(r, s.kasuya);
   const k = waterOf(s) / r.water;
   if (Math.abs(k - 1) < 0.001) return steps;
+  // The final target is exactly the hot water: rounding hot and ice separately must not leave a gram over or short.
+  const origHot = r.water - (r.ice ?? 0);
+  const hot = hotOf(r, s);
+  const scale = (n: number) => (Math.round(n) === origHot ? hot : Math.round(n * k));
   // Step texts quote the original grams ("pour to 250 g"); scale those numbers with the targets.
   const targets = new Set(steps.filter((st) => st.to != null).map((st) => Math.round(st.to!)));
   const fix = (txt: string) =>
-    txt.replace(/(\d+)(\s?)(g\b|غرام)/g, (m, n: string, sp: string, u: string) => (targets.has(+n) ? `${Math.round(+n * k)}${sp}${u}` : m));
+    txt.replace(/(\d+)(\s?)(g\b|غرام)/g, (m, n: string, sp: string, u: string) => (targets.has(+n) ? `${scale(+n)}${sp}${u}` : m));
   return steps.map((st) => ({
     ...st,
-    to: st.to != null ? Math.round(st.to * k) : undefined,
+    to: st.to != null ? scale(st.to) : undefined,
     text: { en: fix(st.text.en), ar: fix(st.text.ar) },
   }));
 }

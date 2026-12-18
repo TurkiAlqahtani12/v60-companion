@@ -61,7 +61,7 @@ Checked against how Saudi specialty retailers and roasters write in Arabic:
 
 ## 7. Roaster recipes
 
-Collected on 2026-12-15 from every coffee product page in the roasters section of Modern Supply (https://modernsupply.com.sa/) and from the coffee pages of Roasting House (https://roastinghouse.sa/): 878 pages. A bean is included only when its page prints a V60 / filter recipe with both a coffee dose and a water amount. That gives **123 recipes (22 iced) for 97 beans from 20 roasters**. Every recipe was compared with its page text, and each card in the app shows that text and links to the page. Prices and stock are as of that day.
+Collected on 2026-12-15 from every coffee product page in the roasters section of Modern Supply (https://modernsupply.com.sa/) and from the coffee pages of Roasting House (https://roastinghouse.sa/): 878 pages. A bean is included only when its page prints a V60 / filter recipe with both a coffee dose and a water amount. That gives **123 recipes (26 iced) for 97 beans from 20 roasters**. Every recipe was compared with its page text, and each card in the app shows that text and links to the page. Prices and stock are as of that day.
 
 Roasters with recipes: 12 كوب، C&B، some، الرياض، الوعل البري، اليوم الثامن، اوت اوف لاين، اولالا، بريهانت، بلاك نايت، بيت التحميص، زراف، سلالات القهوة، سلوب، شفل، فينكا، كروبس، نهج، وت 30، وودز.
 
@@ -75,5 +75,6 @@ How the app reads them:
 - **No temperature or total time given:** the app uses 92 °C and about 3 minutes, and says so.
 - **Where a page contradicts itself:** Riyadh's جزيرة النورس says 300 mL of water but a 320 mL total; its listed pours add up to 300, which is used. Riyadh's جزيرة شيبارة says 305 mL of water but a 300 mL total; 305 is used.
 - **Two strengths given** (two Woods coffees): the stronger dose is used.
+- **Ice added after brewing** (four وت 30 coffees): their iced recipe brews 150 mL of hot water and then says to add 150 g of ice. The app puts the ice in the server first, as in its other iced recipes; the drink is the same 300 g. (Fixed 2026-12-18: the first collection missed the ice because the heading says "Ice" in English, and showed these as 1:7.5 hot recipes.)
 
 To refresh, see `scripts/roasters/README.md`. Some layouts are read by rules written for that exact wording, so check new results against the page text.

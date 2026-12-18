@@ -10,7 +10,7 @@ ML = r'(?:مل|ml|مللي|جرام|غرام|جم|g)'
 
 ESP = re.compile(r'(إسبري?سو|اسبري?سو|إسبرسو|اسبرسو|espresso)', re.I)
 FILT = re.compile(r'(الحار[ةه]|V60|في ?60|تقطير|التقطير|المقطرة|مقطرة|الترشيح|ترشيح|فلتر|filter|pour ?over|البارد|بارد|ايس|آيس|iced|مثلج)', re.I)
-ICED = re.compile(r'(بارد|ايس|آيس|iced|مثلج|ثلج)', re.I)
+ICED = re.compile(r'(بارد|ايس|آيس|iced|\bice\b|مثلج|ثلج)', re.I)
 HEAD = re.compile(r'(وصف[ةه]|الوصف[ةه]|recipe|طريقة التحضير|للتحضير)', re.I)
 
 def blocks(desc):

@@ -41,7 +41,11 @@ npm run dev        # http://localhost:5173
 npm run build      # type-check and build to dist/
 npm run preview    # serve the built app
 npm run contrast   # check the colour palette against WCAG AA
+npm test           # unit tests
+npm run test:e2e   # browser tests
 ```
+
+**Tests.** The unit tests (`tests/unit`, Vitest) check the maths: water, ice and scaled pour targets for every built-in recipe at many doses, the Kasuya 4:6 pours, recommendations, freshness, and every one of the 123 roaster recipes (numbers kept as printed, a timer that runs in order, pours that end on the water). They also check saving, backup and import. The browser tests (`tests/e2e`, Playwright) use the built app on a phone and a laptop screen: a full guided brew with a fake clock, the iced amounts, finding and brewing a roaster recipe, every screen in English and Arabic, light and dark, with no sideways scrolling or console errors, export, erase and import, and working offline. Locally they use your installed Chrome. GitHub runs both before every deploy and stops the deploy if one fails.
 
 ## Tech
 

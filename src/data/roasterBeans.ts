@@ -3122,6 +3122,7 @@ export const ROASTER_BEANS: RoasterBean[] = [
    {
     "dose": 20,
     "water": 150,
+    "ice": 150,
     "text": "V60 Ice /🫖\n20g قهوة\n150ml ماء | 89° 🌡\nالصب على 3دفعات:\n50ml | ترطيب 40ث ✨\n100ml | قبل جفاف السطح اسكب\n150ml | وقت الاستخلاص :1:30 - 1:45\nاضف الثلج 150g",
     "tempC": 89,
     "time": [
@@ -3181,6 +3182,7 @@ export const ROASTER_BEANS: RoasterBean[] = [
    {
     "dose": 20,
     "water": 150,
+    "ice": 150,
     "text": "V60 Ice /🫖\n20g قهوة\n150ml ماء | 89° 🌡\nالصب على 3دفعات:\n50ml | ترطيب 40ث ✨\n100ml | قبل جفاف السطح اسكب\n150ml | وقت الاستخلاص :1:30 - 1:45\nاضف الثلج 150g",
     "tempC": 89,
     "time": [
@@ -3237,6 +3239,7 @@ export const ROASTER_BEANS: RoasterBean[] = [
    {
     "dose": 20,
     "water": 150,
+    "ice": 150,
     "text": "V60 Ice /🫖\n20g قهوة\n150ml ماء | 89° 🌡\nالصب على 3دفعات:\n50ml | ترطيب 40ث ✨\n100ml | قبل جفاف السطح اسكب\n150ml | وقت الاستخلاص :1:30 - 1:45\nثلج 150G",
     "tempC": 89,
     "time": [
@@ -3293,6 +3296,7 @@ export const ROASTER_BEANS: RoasterBean[] = [
    {
     "dose": 20,
     "water": 150,
+    "ice": 150,
     "text": "V60 Ice /🫖\n20g قهوة\n150ml ماء | 89° 🌡\nالصب على 3دفعات:\n50ml | ترطيب 40ث ✨\n100ml | قبل جفاف السطح اسكب\n150ml | وقت الاستخلاص :1:30 - 1:45\nثلج 150G",
     "tempC": 89,
     "time": [
