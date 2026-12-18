@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { go } from '../App';
+import { useWidth } from '../lib/useWidth';
 import { Chip } from '../components/ui';
 import { GRIND } from '../data/recipes';
 import { LEVERS, PROBLEMS } from '../data/tuning';
@@ -70,6 +71,9 @@ function Explorer() {
   const m = model(grind, temp, ratio, agit);
 
   const W = 320, H = 240, P = 34;
+  // The chart scales with the screen; size its text in chart units so it renders at 12 px or more.
+  const [box, shown] = useWidth<SVGSVGElement>();
+  const fs = (px: number) => (shown ? (px * W) / shown : px);
   const x = (ey: number) => P + ((ey - EY[0]) / (EY[1] - EY[0])) * (W - P - 10);
   const y = (tds: number) => H - P - ((tds - TDS[0]) / (TDS[1] - TDS[0])) * (H - P - 10);
   // The chart keeps a left-to-right axis in both languages, as Arabic science texts do.
@@ -88,7 +92,7 @@ function Explorer() {
     <section className="card stack" aria-labelledby="ex">
       <h2 id="ex">{t('explorerTitle')}</h2>
       <p className="muted" style={{ margin: 0 }}>{t('explorerIntro')}</p>
-      <svg className="map" direction="ltr" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${t('extraction')} ${round1(m.ey)}%, ${t('strengthAxis')} ${round1(m.tds)}%. ${verdicts.join(' ')}`} style={flip ? { transform: 'scaleX(-1)' } : undefined}>
+      <svg ref={box} className="map" direction="ltr" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${t('extraction')} ${round1(m.ey)}%, ${t('strengthAxis')} ${round1(m.tds)}%. ${verdicts.join(' ')}`} style={flip ? { transform: 'scaleX(-1)' } : undefined}>
         {/* quadrants */}
         <rect x={P} y={10} width={W - P - 10} height={H - P - 10} fill="var(--surface-2)" rx="6" />
         <rect x={x(BOX.ey[0])} y={y(BOX.tds[1])} width={x(BOX.ey[1]) - x(BOX.ey[0])} height={y(BOX.tds[0]) - y(BOX.tds[1])} fill="var(--green-soft, rgba(63,106,69,.15))" stroke="var(--green)" strokeWidth="1.5" rx="4" />
@@ -96,20 +100,20 @@ function Explorer() {
         {[16, 18, 20, 22, 24].map((v) => (
           <g key={v}>
             <line x1={x(v)} x2={x(v)} y1={10} y2={H - P} stroke="var(--line)" strokeDasharray="2 4" />
-            <text x={x(v)} y={H - P + 14} fontSize="10" textAnchor="middle" fill="var(--ink-3)" transform={flip ? `translate(${2 * x(v)},0) scale(-1,1)` : undefined}>{v}%</text>
+            <text x={x(v)} y={H - P + 6 + fs(12)} fontSize={fs(12)} textAnchor="middle" fill="var(--ink-3)" transform={flip ? `translate(${2 * x(v)},0) scale(-1,1)` : undefined}>{v}%</text>
           </g>
         ))}
         {[1.0, 1.2, 1.4, 1.6].map((v) => (
           <g key={v}>
             <line x1={P} x2={W - 10} y1={y(v)} y2={y(v)} stroke="var(--line)" strokeDasharray="2 4" />
-            <text x={P - 4} y={y(v) + 3} fontSize="10" textAnchor="end" fill="var(--ink-3)" transform={flip ? `translate(${2 * (P - 4)},0) scale(-1,1)` : undefined} style={flip ? { textAnchor: 'start' } : undefined}>{v.toFixed(1)}</text>
+            <text x={P - 4} y={y(v) + 3} fontSize={fs(12)} textAnchor="end" fill="var(--ink-3)" transform={flip ? `translate(${2 * (P - 4)},0) scale(-1,1)` : undefined} style={flip ? { textAnchor: 'start' } : undefined}>{v.toFixed(1)}</text>
           </g>
         ))}
-        {/* corner labels */}
-        <Lbl x={P + 6} y={22} flip={flip} anchor="start" fill="var(--ink-3)">{t('strongS')}</Lbl>
-        <Lbl x={P + 6} y={H - P - 6} flip={flip} anchor="start" fill="var(--ink-3)">{t('weakS')}</Lbl>
-        <Lbl x={P + 6} y={(H - P) / 2 + 4} flip={flip} anchor="start" fill="var(--sour)">{t('under')}</Lbl>
-        <Lbl x={W - 14} y={(H - P) / 2 + 4} flip={flip} anchor="end" fill="var(--bitter)">{t('over')}</Lbl>
+        {/* corner labels; the two side labels sit just above the ideal box so they never cross it */}
+        <Lbl fs={fs(12)} x={P + 6} y={14 + fs(12)} flip={flip} anchor="start" fill="var(--ink-3)">{t('strongS')}</Lbl>
+        <Lbl fs={fs(12)} x={P + 6} y={H - P - 6} flip={flip} anchor="start" fill="var(--ink-3)">{t('weakS')}</Lbl>
+        <Lbl fs={fs(12)} x={P + 6} y={y(BOX.tds[1]) - 8} flip={flip} anchor="start" fill="var(--sour)">{t('under')}</Lbl>
+        <Lbl fs={fs(12)} x={W - 14} y={y(BOX.tds[1]) - 8} flip={flip} anchor="end" fill="var(--bitter)">{t('over')}</Lbl>
         {/* the cup */}
         <circle cx={x(m.ey)} cy={y(m.tds)} r="14" fill="var(--accent)" opacity=".18" className="dot-halo" />
         <circle cx={x(m.ey)} cy={y(m.tds)} r="8" fill="var(--accent)" stroke="var(--surface)" strokeWidth="2" style={{ transition: 'cx .3s ease, cy .3s ease' }} />
@@ -130,10 +134,10 @@ function Explorer() {
   );
 }
 
-function Lbl({ x, y, flip, anchor, fill, children }: { x: number; y: number; flip: boolean; anchor: 'start' | 'end'; fill: string; children: string }) {
+function Lbl({ x, y, fs, flip, anchor, fill, children }: { x: number; y: number; fs: number; flip: boolean; anchor: 'start' | 'end'; fill: string; children: string }) {
   // When the whole chart is mirrored for RTL, un-mirror each label in place.
   return (
-    <text x={x} y={y} fontSize="11" fontWeight="600" fill={fill} textAnchor={flip ? (anchor === 'start' ? 'end' : 'start') : anchor} transform={flip ? `translate(${2 * x},0) scale(-1,1)` : undefined}>
+    <text x={x} y={y} fontSize={fs} fontWeight="600" fill={fill} textAnchor={flip ? (anchor === 'start' ? 'end' : 'start') : anchor} transform={flip ? `translate(${2 * x},0) scale(-1,1)` : undefined}>
       {children}
     </text>
   );

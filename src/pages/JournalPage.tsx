@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { go } from '../App';
+import { Bars, ChartCard, Columns, RatingDots, type Point } from '../components/charts';
 import { Chip, Icon, Rating, Sheet, Stars, toast } from '../components/ui';
 import { GRIND } from '../data/recipes';
 import { findRecipe, fmtTime, round1, waterOf } from '../lib/brew';
@@ -72,14 +73,16 @@ export default function JournalPage({ arg }: { arg: string }) {
         </div>
       ) : (
         <>
-          <Stats />
+          {usedBeans.length > 0 && (
+            <select className="input" style={{ marginBottom: 14, maxWidth: 360 }} aria-label={t('bean')} value={bean} onChange={(e) => setBean(e.target.value)}>
+              <option value="">{t('allBeans')}</option>
+              {usedBeans.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+            </select>
+          )}
+          <Stats brews={list} />
           <div className="journal" style={{ marginTop: 18 }}>
             <div className="stack">
               <div className="row" style={{ gap: 10 }}>
-                <select className="input" style={{ flex: 1, minWidth: 0 }} aria-label={t('bean')} value={bean} onChange={(e) => setBean(e.target.value)}>
-                  <option value="">{t('allBeans')}</option>
-                  {usedBeans.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
-                </select>
                 <div className="seg" role="group" aria-label="sort">
                   <button aria-pressed={sort === 'recent'} onClick={() => setSort('recent')}>{t('sortRecent')}</button>
                   <button aria-pressed={sort === 'best'} onClick={() => setSort('best')}>{t('sortBest')}</button>
@@ -184,9 +187,8 @@ function FragmentRow({ k, v }: { k: string; v: React.ReactNode }) {
   );
 }
 
-function Stats() {
+function Stats({ brews }: { brews: Brew[] }) {
   const { t, lang, tr } = useI18n();
-  const brews = useStore((s) => s.brews);
   const beans = useStore((s) => s.beans);
   const custom = useStore((s) => s.recipes);
 
@@ -199,7 +201,11 @@ function Stats() {
   const byRecipe = new Map<string, number[]>();
   brews.forEach((b) => b.rating && byRecipe.set(b.recipeId, [...(byRecipe.get(b.recipeId) ?? []), b.rating]));
   const fav = [...byRecipe.entries()].filter(([, r]) => r.length >= 2).sort((a, b) => avg(b[1]) - avg(a[1]))[0]?.[0] ?? top(brews.map((b) => b.recipeId));
-  const favName = fav ? tr(findRecipe(fav, custom).name) : '—';
+  const recipeName = (id: string) => {
+    const r = findRecipe(id, custom); // falls back to the first built-in when the recipe was deleted
+    return r.id === id ? tr(r.name) : brews.find((b) => b.recipeId === id)?.recipeName ?? id;
+  };
+  const favName = fav ? recipeName(fav) : '—';
   const topBeanId = top(brews.map((b) => b.beanId));
   const rated = brews.filter((b) => b.rating).map((b) => b.rating!);
   const costs = brews.map((b) => costOf(b, beans)).filter((x): x is number => x != null);
@@ -214,40 +220,89 @@ function Stats() {
         <div className="tile"><div className="k">{t('topBean')}</div><div className="v" style={{ fontSize: '1.05rem' }}>{beans.find((b) => b.id === topBeanId)?.name ?? '—'}</div></div>
         {costs.length > 0 && <div className="tile"><div className="k">{t('avgCost')}</div><div className="v num">{fmtSar(avg(costs), lang)} <small className="faint">{t('sar')}</small></div></div>}
       </div>
-      {rated.length >= 2 && <Trend />}
+      {brews.length >= 2 && (
+        <div className="charts">
+          <WeeksChart brews={brews} />
+          {rated.length >= 2 && <RatingChart brews={brews} recipeName={recipeName} />}
+          {new Set(brews.map((b) => b.recipeId)).size >= 2 && <RecipeChart brews={brews} recipeName={recipeName} />}
+          {costs.length > 0 && <SpendChart brews={brews} beans={beans} />}
+        </div>
+      )}
     </section>
   );
 }
 
 const avg = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
+const DAY = 86400000;
+const shortDate = (d: Date, lang: 'en' | 'ar') => new Intl.DateTimeFormat(lang === 'ar' ? 'ar-SA-u-ca-gregory-nu-latn' : 'en-GB', { day: 'numeric', month: 'short' }).format(d);
 
-function Trend() {
+/** 12 rolling 7-day weeks ending today, so the newest column is always "this week". */
+function WeeksChart({ brews }: { brews: Brew[] }) {
   const { t, lang } = useI18n();
-  const brews = useStore((s) => s.brews);
-  const pts = brews.filter((b) => b.rating).sort((a, b) => a.date.localeCompare(b.date)).slice(-30);
-  const W = 600, H = 150, PX = 28, PY = 14;
-  const x = (i: number) => PX + (pts.length === 1 ? 0 : (i / (pts.length - 1)) * (W - PX - 10));
-  const y = (r: number) => PY + ((5 - r) / 4) * (H - PY * 2);
-  // Rolling mean of the last 5 brews smooths day-to-day noise.
-  const roll = pts.map((_, i) => avg(pts.slice(Math.max(0, i - 4), i + 1).map((p) => p.rating!)));
-  const line = roll.map((r, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(r).toFixed(1)}`).join(' ');
-  const desc = `${t('ratingTrend')}: ${pts.map((p) => p.rating).join(', ')}`;
+  const end = new Date(); end.setHours(24, 0, 0, 0);
+  const data: Point[] = Array.from({ length: 12 }, (_, k) => {
+    const from = new Date(+end - (12 - k) * 7 * DAY);
+    const to = +from + 7 * DAY;
+    const n = brews.filter((b) => { const d = +new Date(b.date); return d >= +from && d < to; }).length;
+    const day = shortDate(from, lang);
+    return { tick: (11 - k) % 4 === 0 ? day : '', title: t('weekOf', { d: day }), v: n, text: String(n) };
+  });
   return (
-    <div className="card" style={{ marginTop: 14 }}>
-      <div className="row between">
-        <h3>{t('ratingTrend')}</h3>
-        <span className="faint" style={{ fontSize: '.8125rem' }}>{fmtDate(pts[0].date, lang)} → {fmtDate(pts[pts.length - 1].date, lang)}</span>
-      </div>
-      <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={desc} direction="ltr">
-        {[1, 2, 3, 4, 5].map((r) => (
-          <g key={r}>
-            <line x1={PX} x2={W - 10} y1={y(r)} y2={y(r)} stroke="var(--line)" strokeWidth="1" />
-            <text x={PX - 8} y={y(r) + 4} fontSize="11" textAnchor="end" fill="var(--ink-3)">{r}</text>
-          </g>
-        ))}
-        {pts.map((p, i) => <circle key={p.id} cx={x(i)} cy={y(p.rating!)} r="3.5" fill="var(--ink-3)" opacity=".55"><title>{fmtDate(p.date, lang)}: {p.rating}</title></circle>)}
-        <path d={line} fill="none" stroke="var(--accent)" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
-      </svg>
-    </div>
+    <ChartCard title={t('brewsPerWeek')} sub={t('last12Weeks')} rows={[...data].reverse()} cols={[t('colWeek'), t('totalBrews')]}>
+      <Columns data={data} label={t('chartWeeksAria', { list: data.map((d) => `${d.title} ${d.v}`).join(', ') })} />
+    </ChartCard>
+  );
+}
+
+function RatingChart({ brews, recipeName }: { brews: Brew[]; recipeName: (id: string) => string }) {
+  const { t, lang } = useI18n();
+  const pts = brews.filter((b) => b.rating).sort((a, b) => a.date.localeCompare(b.date)).slice(-30);
+  const data: Point[] = pts.map((b) => ({ tick: shortDate(new Date(b.date), lang), title: `${fmtDate(b.date, lang)} · ${recipeName(b.recipeId)}`, v: b.rating!, text: `${b.rating} / 5` }));
+  // Rolling mean of the last 5 brews smooths day-to-day noise.
+  const line = pts.map((_, i) => avg(pts.slice(Math.max(0, i - 4), i + 1).map((p) => p.rating!)));
+  return (
+    <ChartCard title={t('ratingTrend')} sub={t('ratingSub')} rows={[...data].reverse()} cols={[t('colDate'), t('colRating')]}>
+      <RatingDots data={data} avgLine={line} label={t('chartRatingAria', { n: data.length, a: data[0].tick, b: data[data.length - 1].tick })} />
+    </ChartCard>
+  );
+}
+
+/** Most-brewed recipes, five at most, the rest folded into "Other". */
+function RecipeChart({ brews, recipeName }: { brews: Brew[]; recipeName: (id: string) => string }) {
+  const { t, lang } = useI18n();
+  const groups = new Map<string, Brew[]>();
+  brews.forEach((b) => groups.set(b.recipeId, [...(groups.get(b.recipeId) ?? []), b]));
+  const sorted = [...groups.entries()].sort((a, b) => b[1].length - a[1].length);
+  const shown = sorted.length > 6 ? sorted.slice(0, 5) : sorted;
+  const rest = sorted.slice(shown.length).flatMap(([, bs]) => bs);
+  const point = (title: string, bs: Brew[]): Point => {
+    const r = bs.filter((b) => b.rating).map((b) => b.rating!);
+    return { tick: '', title, v: bs.length, text: String(bs.length), note: r.length ? t('avgOf', { n: fmtNum(avg(r), lang, 1) }) : undefined };
+  };
+  const data = [...shown.map(([id, bs]) => point(recipeName(id), bs)), ...(rest.length ? [point(t('otherRecipes'), rest)] : [])];
+  return (
+    <ChartCard title={t('whatYouBrew')} sub={t('perRecipe')} rows={data} cols={[t('colRecipe'), t('totalBrews')]}>
+      <Bars data={data} label={t('whatYouBrew')} />
+    </ChartCard>
+  );
+}
+
+/** Calendar months, the last six; cost comes from the bean's price and bag weight. */
+function SpendChart({ brews, beans }: { brews: Brew[]; beans: Bean[] }) {
+  const { t, lang } = useI18n();
+  const now = new Date();
+  const fmtMonth = new Intl.DateTimeFormat(lang === 'ar' ? 'ar-SA-u-ca-gregory-nu-latn' : 'en-GB', { month: 'short' });
+  const fmtMonthYear = new Intl.DateTimeFormat(lang === 'ar' ? 'ar-SA-u-ca-gregory-nu-latn' : 'en-GB', { month: 'long', year: 'numeric' });
+  const data: Point[] = Array.from({ length: 6 }, (_, k) => {
+    const m = new Date(now.getFullYear(), now.getMonth() - (5 - k), 1);
+    const sum = brews.filter((b) => { const d = new Date(b.date); return d.getFullYear() === m.getFullYear() && d.getMonth() === m.getMonth(); })
+      .reduce((s, b) => s + (costOf(b, beans) ?? 0), 0);
+    const v = Math.round(sum * 100) / 100;
+    return { tick: fmtMonth.format(m), title: fmtMonthYear.format(m), v, text: `${fmtSar(v, lang)} ${t('sar')}` };
+  });
+  return (
+    <ChartCard title={t('spendMonth')} sub={t('spendSub')} rows={[...data].reverse()} cols={[t('colMonth'), t('colSpent')]}>
+      <Columns data={data} label={t('chartSpendAria', { list: data.map((d) => `${d.title} ${d.text}`).join(', ') })} />
+    </ChartCard>
   );
 }

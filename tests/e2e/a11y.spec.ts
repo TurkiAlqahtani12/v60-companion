@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { sampleJournal } from './fixtures';
 import { seed } from './helpers';
 
 // Accessibility and design audit of every screen and pop-up, in both languages and both themes.
@@ -36,10 +37,14 @@ function tinyText(page: Page) {
     while (walker.nextNode()) {
       const n = walker.currentNode as Text;
       const el = n.parentElement;
-      if (!el || !n.textContent?.trim() || el.closest('svg')) continue;
+      if (!el || !n.textContent?.trim() || (el.closest('svg') && el.tagName !== 'text')) continue;
       const r = el.getBoundingClientRect();
       if (!r.width || !r.height || getComputedStyle(el).visibility === 'hidden') continue;
-      const px = parseFloat(getComputedStyle(el).fontSize);
+      let px = parseFloat(getComputedStyle(el).fontSize);
+      // text in a scaled SVG renders at font-size × (shown width ÷ viewBox width)
+      const svg = el.closest('svg');
+      if (svg?.viewBox.baseVal?.width) px *= svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+      px = Math.round(px * 10) / 10;
       if (px < 12) out.add(`${px}px "${n.textContent.trim().slice(0, 30)}"`);
     }
     return [...out];
@@ -64,12 +69,19 @@ for (const lang of ['en', 'ar'] as const) {
     test(`audit ${lang} ${theme}`, async ({ page }, info) => {
       test.setTimeout(120_000);
       const phone = info.project.name === 'phone';
-      await seed(page, { settings: { lang, theme }, beans: [bean], brews: [brew], setup: { beanId: 'bean1' } });
+      const journal = sampleJournal();
+      await seed(page, { settings: { lang, theme }, beans: [bean, ...journal.beans], brews: [brew, ...journal.brews], setup: { beanId: 'bean1' } });
       for (const r of ROUTES) {
         await page.goto('./#/' + r);
         await expect(page.locator('h1').first()).toBeVisible();
         await audit(page, r, phone);
       }
+      // charts with a hover tooltip and an open table
+      await page.goto('./#/journal');
+      await page.locator('.chart-wrap svg').first().hover({ position: { x: 120, y: 80 } });
+      await expect(page.locator('.ctip')).toBeVisible();
+      await page.locator('.chart-card summary').first().click();
+      await audit(page, 'journal charts', phone);
       // pop-up forms
       await page.goto('./#/library/beans');
       await page.locator('main .btn.primary').first().click();
