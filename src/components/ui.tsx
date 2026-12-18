@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { GRIND } from '../data/recipes';
 import { useI18n } from '../lib/i18n';
@@ -116,13 +116,32 @@ export function Chip({ on, onClick, children }: { on: boolean; onClick: () => vo
   );
 }
 
+/**
+ * Arrow keys move the choice in a radio group, as screen-reader users expect; only the chosen one is in the Tab order.
+ * Left/right follow the reading direction.
+ */
+function radioKeys(value: number, count: number, onChange: (n: number) => void, first = 0) {
+  return (e: ReactKeyboardEvent<HTMLElement>) => {
+    const rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
+    const step = ({ ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1, ArrowDown: 1, ArrowUp: -1 } as Record<string, number>)[e.key];
+    let n: number | undefined;
+    if (step) n = Math.min(first + count - 1, Math.max(first, value + step));
+    if (e.key === 'Home') n = first;
+    if (e.key === 'End') n = first + count - 1;
+    if (n == null) return;
+    e.preventDefault();
+    onChange(n);
+    e.currentTarget.querySelectorAll<HTMLElement>('[role=radio]')[n - first]?.focus();
+  };
+}
+
 export function GrindScale({ value, onChange }: { value: number; onChange: (n: number) => void }) {
-  const { tr } = useI18n();
+  const { t, tr } = useI18n();
   return (
     <div>
-      <div className="grindscale" role="radiogroup" aria-label="Grind">
+      <div className="grindscale" role="radiogroup" aria-label={t('grind')} onKeyDown={radioKeys(value, GRIND.length, onChange)}>
         {GRIND.map((g, i) => (
-          <button key={i} type="button" role="radio" aria-checked={i === value} aria-pressed={i === value} aria-label={`${tr(g.name)}: ${tr(g.like)}`} onClick={() => onChange(i)} title={tr(g.like)}>
+          <button key={i} type="button" role="radio" aria-checked={i === value} tabIndex={i === value ? 0 : -1} aria-label={`${tr(g.name)}: ${tr(g.like)}`} onClick={() => onChange(i)} title={tr(g.like)}>
             <Grains size={g.size} />
             <span>{tr(g.name)}</span>
           </button>
@@ -155,7 +174,17 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
     ref.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close.current();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') return close.current();
+      // Keep Tab inside the sheet: the page behind it is inert while it is open.
+      if (e.key !== 'Tab' || !ref.current) return;
+      const items = [...ref.current.querySelectorAll<HTMLElement>('button, a[href], input, select, textarea, summary, [tabindex]:not([tabindex="-1"])')].filter((el) => !el.hasAttribute('disabled') && el.offsetParent !== null);
+      if (!items.length) return;
+      const first = items[0], last = items[items.length - 1];
+      const inside = ref.current.contains(document.activeElement);
+      if (e.shiftKey && (document.activeElement === first || !inside)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (document.activeElement === last || !inside)) { e.preventDefault(); first.focus(); }
+    };
     document.addEventListener('keydown', onKey);
     document.body.style.overflow = 'hidden';
     return () => {
@@ -184,9 +213,9 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
 export function Rating({ value, onChange }: { value: number; onChange: (n: number) => void }) {
   const { t } = useI18n();
   return (
-    <div className="beans" role="radiogroup" aria-label={t('rating')}>
+    <div className="beans" role="radiogroup" aria-label={t('rating')} onKeyDown={radioKeys(value || 1, 5, onChange, 1)}>
       {[1, 2, 3, 4, 5].map((n) => (
-        <button key={n} type="button" role="radio" aria-checked={value === n} aria-pressed={n <= value} aria-label={t('stars', { n })} onClick={() => onChange(n)}>
+        <button key={n} type="button" role="radio" aria-checked={value === n} tabIndex={n === (value || 1) ? 0 : -1} data-on={n <= value || undefined} aria-label={t('stars', { n })} onClick={() => onChange(n)}>
           <Icon name="bean" size={26} />
         </button>
       ))}
@@ -228,7 +257,7 @@ export function SourceLinks({ src }: { src?: { label: string; url: string }[] })
   const { t } = useI18n();
   if (!src?.length) return null;
   return (
-    <p className="faint" style={{ margin: 0 }}>
+    <p className="faint srclinks" style={{ margin: 0 }}>
       {t('sources')}:{' '}
       {src.map((s, i) => (
         <span key={s.url}>

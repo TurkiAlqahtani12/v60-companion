@@ -102,7 +102,7 @@ function RoasterCard({ b }: { b: RoasterBean }) {
         <summary className="faint">{t('roasterSays')}</summary>
         <p dir="rtl" lang="ar" style={{ whiteSpace: 'pre-line', margin: '6px 0 0' }}>{rr.text}</p>
       </details>
-      <a className="faint" href={b.url} target="_blank" rel="noopener noreferrer">{t('viewAt', { s: tr(SHOP_NAME[b.shop]) })}</a>
+      <a className="faint tap" href={b.url} target="_blank" rel="noopener noreferrer">{t('viewAt', { s: tr(SHOP_NAME[b.shop]) })}</a>
       <div className="row" style={{ marginTop: 'auto', flexWrap: 'wrap' }}>
         <button className="btn primary" onClick={() => { applyRoasterRecipe(b, i); go('brew'); }}>{t('brewThis')}</button>
         <button className="btn" onClick={addBean}>{t('addToMine')}</button>

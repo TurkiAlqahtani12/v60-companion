@@ -63,7 +63,7 @@ export default function BrewPage() {
           <section aria-labelledby="h-recipe">
             <div className="row between" style={{ marginBottom: 8 }}>
               <h2 id="h-recipe" className="label" style={{ fontFamily: 'var(--font-body)', fontSize: '.875rem' }}>{t('recipe')}</h2>
-              <a href="#/recipes" className="btn ghost" style={{ minHeight: 36, padding: '0 10px' }}>{t('navRecipes')}</a>
+              <a href="#/recipes" className="btn ghost" style={{ minHeight: 44, padding: '0 10px' }}>{t('navRecipes')}</a>
             </div>
             <div className="recipe-scroller" ref={scroller} role="group" aria-label={t('recipe')}>
               {recipes.map((x) => (
@@ -196,7 +196,7 @@ export default function BrewPage() {
           <section className="card reco" aria-labelledby="h-reco">
             <div className="row between">
               <h3 id="h-reco">{t('recommended')}</h3>
-              <button className="btn" style={{ minHeight: 40 }} disabled={recoApplied} onClick={() => { actions.setup({ tempC: reco.tempC, ratio: reco.ratio, grind: reco.grind }); toast(t('applied')); }}>
+              <button className="btn" style={{ minHeight: 44 }} disabled={recoApplied} onClick={() => { actions.setup({ tempC: reco.tempC, ratio: reco.ratio, grind: reco.grind }); toast(t('applied')); }}>
                 {recoApplied ? <><Icon name="check" size={18} /> {t('applied')}</> : t('apply')}
               </button>
             </div>
@@ -209,7 +209,7 @@ export default function BrewPage() {
               {reco.why.map((w, i) => <li key={i}>{tr(w)}</li>)}
               {r.tempNote && <li>{tr(r.tempNote)}</li>}
             </ul>
-            <button className="btn ghost" style={{ minHeight: 40, paddingInline: 8 }} onClick={() => selectRecipe(r, false)}>{t('useRecipe')}</button>
+            <button className="btn ghost" style={{ minHeight: 44, paddingInline: 8 }} onClick={() => selectRecipe(r, false)}>{t('useRecipe')}</button>
           </section>
         </aside>
       </div>

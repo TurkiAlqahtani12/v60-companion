@@ -99,7 +99,7 @@ export default function SettingsPage() {
           <h2>{t('about')}</h2>
           <p className="muted" style={{ margin: 0 }}>{t('aboutBody')}</p>
           <p style={{ margin: 0 }}>
-            <a href="./SOURCES.md" target="_blank" rel="noreferrer">SOURCES.md</a>
+            <a className="tap" href="./SOURCES.md" target="_blank" rel="noreferrer">SOURCES.md</a>
           </p>
         </section>
       </div>

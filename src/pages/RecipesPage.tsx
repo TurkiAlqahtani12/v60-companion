@@ -84,7 +84,7 @@ function RecipeCard({ r, onCopy, onEdit, onDelete, open }: { r: Recipe; onCopy: 
       {tr(r.goodFor) && <p style={{ margin: 0 }}><b>{t('goodFor')}:</b> {tr(r.goodFor)}</p>}
       {tr(r.description) && <p className="muted" style={{ margin: 0 }}>{tr(r.description)}</p>}
       <details open={open}>
-        <summary style={{ cursor: 'pointer', fontWeight: 600, minHeight: 32 }}>{t('steps')}</summary>
+        <summary style={{ fontWeight: 600 }}>{t('steps')}</summary>
         <ol className="steplist" style={{ marginTop: 6 }}>
           {steps.map((s, i) => (
             <li key={i} style={{ gridTemplateColumns: '48px 1fr auto' }}>

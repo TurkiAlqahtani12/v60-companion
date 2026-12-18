@@ -26,6 +26,8 @@ jobs:
       - run: npm ci
       - name: Unit tests
         run: npm test
+      - name: Colour contrast
+        run: npm run contrast
       - name: Browser tests (they build the app first)
         run: |
           npx playwright install --with-deps chromium

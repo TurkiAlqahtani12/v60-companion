@@ -27,7 +27,7 @@ Principles
 | `--green` | `#3F6A45` cardamom | `#8FBF93` | balanced / good |
 | `--sour` | `#7A600A` lemon | `#E0C45A` | under-extracted |
 | `--bitter` | `#7A3B57` plum | `#D08FAE` | over-extracted |
-| `--water` | `#2F6F86` | `#6DB6CF` | brew-mode water |
+| `--water` | `#2A657A` | `#6DB6CF` | brew-mode water |
 
 Every text/background pair is checked against WCAG AA (`npm run contrast`).
 
